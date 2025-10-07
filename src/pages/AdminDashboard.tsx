@@ -123,7 +123,6 @@ const AdminDashboard = () => {
         description: "Final decision submitted successfully",
       });
       setSubmitted(true);
-      setRlRanking(finalDecision);
     } catch (error) {
       toast({
         title: "Error",
@@ -248,7 +247,7 @@ const AdminDashboard = () => {
               <h2 className="text-2xl font-bold text-foreground">
                 {submitted? "Final Decision:" : overrideMode ? " Manual Override " : "RL Model Recommendations"}
               </h2>
-              {!overrideMode && (<div className="grid gap-6 md:grid-cols-3">
+              {!overrideMode && !submitted && (<div className="grid gap-6 md:grid-cols-3">
                 {/* Service */}
                 <Card className="overflow-hidden">
                   <div className="border-b border-green-500/20 bg-green-500/5 px-4 py-3">
@@ -318,7 +317,77 @@ const AdminDashboard = () => {
                   </div>
                 </Card>
               </div>)}
+              
+              {!overrideMode && submitted && (<div className="grid gap-6 md:grid-cols-3">
+                {/* Service */}
+                <Card className="overflow-hidden">
+                  <div className="border-b border-green-500/20 bg-green-500/5 px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="h-5 w-5 text-green-500" />
+                      <h3 className="font-semibold text-green-500">Morning Service</h3>
+                    </div>
+                  </div>
+                  <div className="max-h-[400px] overflow-y-auto p-4">
+                    <div className="space-y-3">
+                      {finalDecision.service.map((item, idx) => (
+                        <div key={idx} className="rounded-lg border bg-card p-3">
+                          <div className="mb-1 flex items-center gap-2">
+                            <Badge variant="outline" className="border-green-500 text-green-500">
+                              {item.trainId}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground">{item.reason}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </Card>
+                {/* Standby */}
+                <Card className="overflow-hidden">
+                  <div className="border-b border-yellow-500/20 bg-yellow-500/5 px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <Clock className="h-5 w-5 text-yellow-500" />
+                      <h3 className="font-semibold text-yellow-500">Standby</h3>
+                    </div>
+                  </div>
+                  <div className="p-4">
+                    <div className="space-y-3">
+                      {finalDecision.standby.map((item, idx) => (
+                        <div key={idx} className="rounded-lg border bg-card p-3">
+                          <div className="mb-1 flex items-center gap-2">
+                            <Badge variant="outline" className="border-yellow-500 text-yellow-500">
+                              {item.trainId}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground">{item.reason}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </Card>
 
+                {/* Maintenance */}
+                <Card className="overflow-hidden">
+                  <div className="border-b border-destructive/20 bg-destructive/5 px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <Wrench className="h-5 w-5 text-destructive" />
+                      <h3 className="font-semibold text-destructive">Maintenance Tonight</h3>
+                    </div>
+                  </div>
+                  <div className="p-4">
+                    <div className="space-y-3">
+                      {finalDecision.maintenance.map((item, idx) => (
+                        <div key={idx} className="rounded-lg border bg-card p-3">
+                          <div className="mb-1 flex items-center gap-2">
+                            <Badge variant="destructive">{item.trainId}</Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground">{item.reason}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </Card>
+              </div>)}
               
 
               {/* Override Panel - Side by Side Comparison */}
@@ -437,7 +506,7 @@ const AdminDashboard = () => {
                             ))}
                           </div>
                         </div>
-                        
+
                         {/* Editable Standby */}
                         <div
                           className="rounded-lg border border-yellow-500/20 bg-yellow-500/5 p-3"
